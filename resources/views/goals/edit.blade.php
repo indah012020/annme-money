@@ -2,55 +2,74 @@
 @include('components.bottom-nav')
 
 @section('content')
-<div class="px-4 py-6 bg-gray-50 min-h-screen">
-    <h1 class="text-3xl font-bold mb-6 text-teal-700">✏️ Edit Goal</h1>
-    <a href="{{ route('goals.index') }}" class="inline-flex items-center text-sm text-teal-600 hover:underline mb-4">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mr-1" fill="none"
-             viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round"
-                  stroke-width="2" d="M15 19l-7-7 7-7" />
-        </svg>
-        Kembali
-    </a>
-    <form action="{{ route('goals.update', $goal->id) }}" method="POST" class="bg-white p-6 rounded-2xl shadow-md space-y-5" onsubmit="formatAndSubmit()">
+<div class="max-w-md mx-auto px-4 pt-6 pb-28 bg-gray-50 min-h-screen font-sans antialiased">
+    
+    <div class="mb-4">
+        <a href="{{ route('goals.index') }}" class="inline-flex items-center gap-1 text-xs font-semibold text-gray-500 hover:text-teal-600 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            Kembali ke Daftar
+        </a>
+    </div>
+
+    <div class="mb-6">
+        <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Formulir Impian</p>
+        <h1 class="text-xl font-black text-gray-800 flex items-center gap-2 mt-0.5">
+            <span class="p-2 bg-teal-100 text-teal-600 rounded-xl flex-shrink-0">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                </svg>
+            </span>
+            Edit Goal
+        </h1>
+    </div>
+
+    <form id="goalForm" action="{{ route('goals.update', $goal->id) }}" method="POST" class="space-y-4">
         @csrf
         @method('PUT')
 
-        <div>
-            <label for="title" class="block text-sm font-semibold text-gray-700 mb-1">Judul Goal</label>
-            <input type="text" name="title" id="title"
-                class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500"
-                value="{{ $goal->title }}" required>
-        </div>
+        <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm space-y-4">
+            
+            <div>
+                <label for="title" class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Judul Goal / Impian</label>
+                <input type="text" name="title" id="title" value="{{ old('title', $goal->title) }}" placeholder="Contoh: Beli Laptop Baru"
+                       class="w-full px-3.5 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-teal-500 focus:bg-white transition duration-150" required>
+            </div>
 
-        <div>
-            <label for="description" class="block text-sm font-semibold text-gray-700 mb-1">Deskripsi</label>
-            <textarea name="description" id="description" rows="3"
-                class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500">{{ $goal->description }}</textarea>
-        </div>
+            <div>
+                <label for="description" class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Deskripsi Singkat</label>
+                <textarea name="description" id="description" rows="3" placeholder="Tulis catatan atau detail impianmu di sini..."
+                          class="w-full px-3.5 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-teal-500 focus:bg-white transition duration-150 resize-none">{{ old('description', $goal->description) }}</textarea>
+            </div>
 
-        <div>
-            <label for="target" class="block text-sm font-semibold text-gray-700 mb-1">Target Nominal</label>
-            <input type="text" name="target" id="target"
-                class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500"
-                value="{{ number_format($goal->target, 0, ',', '.') }}" required min="1">
-        </div>
+            <div>
+                <label for="target" class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Target Nominal (Rp)</label>
+                <input type="text" name="target" id="target" value="{{ old('target', $goal->target) }}" placeholder="Rp 0"
+                       class="w-full px-3.5 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl font-bold text-teal-600 focus:outline-none focus:border-teal-500 focus:bg-white transition duration-150" required>
+            </div>
 
-        <div class="flex justify-between">
-            <button type="submit"
-                class="bg-teal-600 text-white px-6 py-2 rounded-xl hover:bg-teal-700 transition duration-300">
-                Update Goal
-            </button>
+            <div class="pt-2">
+                <button type="submit"
+                        class="w-full bg-teal-600 text-white py-3 rounded-xl font-bold text-sm hover:bg-teal-700 active:scale-95 transition duration-200 shadow-sm shadow-teal-100 flex items-center justify-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                    Simpan Perubahan
+                </button>
+            </div>
+
         </div>
     </form>
 </div>
 
 <script>
     const targetInput = document.getElementById('target');
+    const goalForm = document.getElementById('goalForm');
 
-    // Function to format input as Rupiah
+    // Fungsi Format Rupiah Universal
     function formatRupiah(angka, prefix = 'Rp ') {
-        let number_string = angka.replace(/[^,\d]/g, '').toString();
+        let number_string = angka.toString().replace(/[^,\d]/g, '');
         let split = number_string.split(',');
         let sisa = split[0].length % 3;
         let rupiah = split[0].substr(0, sisa);
@@ -61,27 +80,28 @@
             rupiah += separator + ribuan.join('.');
         }
 
-        if (split[1] != undefined) {
-            rupiah = rupiah + ',' + split[1];
-        }
-
+        rupiah = split[1] != undefined ? rupiah + ',' + split[1] : rupiah;
         return prefix + rupiah;
     }
 
+    // Event saat user mengetik nominal baru
     targetInput.addEventListener('keyup', function(e) {
         e.target.value = formatRupiah(this.value);
     });
 
-    // Function to remove 'Rp' and '.' before submitting the form
-    function formatAndSubmit() {
-        // Remove 'Rp' and '.' characters before submitting
-        const targetValue = targetInput.value.replace(/[^0-9]/g, '');
-        targetInput.value = targetValue;
+    // Eksekusi pertama kali (Khusus memotong .00 desimal dari Database)
+    if (targetInput.value) {
+        let existedValue = targetInput.value;
+        if (existedValue.includes('.')) {
+            existedValue = existedValue.split('.')[0];
+        }
+        targetInput.value = formatRupiah(existedValue);
     }
 
-    // Set initial value to formatted Rupiah if there's any preset value
-    if (targetInput.value) {
-        targetInput.value = formatRupiah(targetInput.value);
-    }
+    // Bersihkan format masker Rupiah sebelum dikirim ke backend Laravel
+    goalForm.addEventListener('submit', function(e) {
+        let rawValue = targetInput.value.replace(/\D/g, '');
+        targetInput.value = rawValue;
+    });
 </script>
 @endsection

@@ -5,13 +5,26 @@ use App\Models\Income;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Category;
+use Carbon\Carbon;
 
 class IncomeController extends Controller
 {
     public function index()
     {
-        $incomes = Income::where('user_id', Auth::id())->latest()->get();
-        return view('income.index', compact('incomes'));
+        $userId = Auth::id();
+        $now = Carbon::now();
+
+        $incomes = Income::where('user_id', $userId)
+            ->with('category')
+            ->orderBy('date', 'desc')
+            ->paginate(10);
+
+        $totalIncomeThisMonth = Income::where('user_id', $userId)
+            ->whereMonth('date', $now->month)
+            ->whereYear('date', $now->year)
+            ->sum('amount');
+
+        return view('income.index', compact('incomes', 'totalIncomeThisMonth'));
     }
 
     public function create()

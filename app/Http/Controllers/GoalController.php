@@ -10,9 +10,42 @@ class GoalController extends Controller
 {
     public function index()
     {
-        // Mengambil semua goal yang dimiliki oleh user yang sedang login
-        $goals = Goal::where('user_id', Auth::id())->get();
-        return view('goals.index', compact('goals'));
+        $userId = Auth::id();
+
+        // 1. Ambil data goals dengan pagination (Query 1)
+        $goals = Goal::where('user_id', $userId)
+            ->orderBy('created_at', 'desc')
+            ->paginate(10);
+
+        // 2. Ambil semua statistik dalam SATU query tunggal (Query 2)
+        // Menggunakan CASE WHEN untuk menghitung jumlah goal yang achieved dengan aman
+        $stats = Goal::where('user_id', $userId)
+            ->selectRaw("
+                SUM(progress) as total_progress,
+                SUM(target) as total_target,
+                COUNT(*) as total_count,
+                SUM(CASE WHEN progress >= target THEN 1 ELSE 0 END) as achieved_count
+            ")
+            ->first();
+
+        // 3. Ekstrak data dari hasil query agregat
+        $totalProgress = $stats->total_progress ?? 0;
+        $totalTarget = $stats->total_target ?? 0;
+        $totalGoalsCount = $stats->total_count ?? 0;
+        $achievedGoalsCount = (int) ($stats->achieved_count ?? 0);
+
+        // 4. Hitung data kalkulatif tambahan di level PHP
+        $leftToSave = max(0, $totalTarget - $totalProgress);
+        $successRate = $totalGoalsCount > 0 ? ($achievedGoalsCount / $totalGoalsCount) * 100 : 0;
+
+        return view('goals.index', compact(
+            'goals', 
+            'totalProgress', 
+            'leftToSave', 
+            'successRate',
+            'achievedGoalsCount',
+            'totalGoalsCount'
+        ));
     }
 
     public function create()
@@ -120,7 +153,11 @@ class GoalController extends Controller
     public function show($id)
     {
         $goal = Goal::findOrFail($id);
-        $transactions = $goal->transactions;
+
+        $transactions = $goal->transactions()
+            ->orderBy('date', 'desc')
+            ->orderBy('created_at', 'desc')
+            ->get();;
 
         return view('goals.show', compact('goal', 'transactions'));
     }

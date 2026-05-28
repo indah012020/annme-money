@@ -2,76 +2,119 @@
 @include('components.bottom-nav')
 
 @section('content')
-<div class="px-4 py-6 bg-gray-50 min-h-screen">
-    <!-- Header -->
-    <h1 class="text-3xl font-bold mb-6 text-red-600 flex items-center gap-2">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m5,20c0,.552-.448,1-1,1s-1-.448-1-1,.448-1,1-1,1,.448,1,1Zm15-9c-.552,0-1,.448-1,1s.448,1,1,1,1-.448,1-1-.448-1-1-1Zm-16,0c-.552,0-1,.448-1,1s.448,1,1,1,1-.448,1-1-.448-1-1-1Zm16,8c-.552,0-1,.448-1,1s.448,1,1,1,1-.448,1-1-.448-1-1-1Zm4-6.5v7c0,2.481-2.019,4.5-4.5,4.5H4.5c-2.481,0-4.5-2.019-4.5-4.5v-7c0-2.481,2.019-4.5,4.5-4.5h7V1.276l-2.651,2.582c-.097.095-.223.142-.349.142-.13,0-.26-.051-.358-.151-.192-.197-.188-.514.01-.707L10.925.44c.244-.244.681-.44,1.075-.44s.809.213,1.041.445l2.806,2.694c.199.191.205.508.014.707-.19.198-.506.206-.707.014l-2.653-2.548v6.688h7c2.481,0,4.5,2.019,4.5,4.5Zm-1,0c0-1.93-1.57-3.5-3.5-3.5H4.5c-1.93,0-3.5,1.57-3.5,3.5v7c0,1.93,1.57,3.5,3.5,3.5h15c1.93,0,3.5-1.57,3.5-3.5v-7Zm-7,3.5c0,2.206-1.794,4-4,4s-4-1.794-4-4,1.794-4,4-4,4,1.794,4,4Zm-1,0c0-1.654-1.346-3-3-3s-3,1.346-3,3,1.346,3,3,3,3-1.346,3-3Z" />
-        </svg>
-        Pengeluaran
-    </h1>
+<div class="max-w-md mx-auto px-4 pt-6 pb-28 bg-gray-50 min-h-screen font-sans antialiased">
+    
+    <div class="flex items-center justify-between gap-4 mb-6">
+        <div class="min-w-0">
+            <p class="text-[10px] sm:text-xs font-bold text-gray-400 uppercase tracking-widest">Catatan Keuangan</p>
+            <h1 class="text-xl sm:text-2xl font-black text-gray-800 flex items-center gap-2 mt-0.5 truncate">
+                <span class="p-2 bg-red-100 text-red-600 rounded-xl flex-shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 sm:w-6 sm:h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </span>
+                Pengeluaran
+            </h1>
+        </div>
 
-    <!-- Add Button -->
-    @if($expenses->isNotEmpty())
-    <div class="flex justify-end items-center mb-4">
-        <a href="{{ route('expense.create') }}"
-           class="bg-green-500 text-white px-4 py-2 rounded-xl hover:bg-green-600 transition duration-300">
-            + Tambah
-        </a>
+        @if($expenses->isNotEmpty())
+            <a href="{{ route('expense.create') }}"
+               class="bg-red-600 text-white px-3.5 py-2 rounded-xl font-semibold text-xs sm:text-sm hover:bg-red-700 active:scale-95 transition duration-200 shadow-sm flex items-center gap-1.5 flex-shrink-0">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 stroke-[3]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                </svg>
+                Tambah
+            </a>
+        @endif
     </div>
+
+    @if($expenses->isNotEmpty())
+        <div class="bg-gradient-to-br from-red-600 to-rose-500 rounded-2xl p-5 text-white shadow-md mb-6">
+            <p class="text-red-100 text-[10px] sm:text-xs font-semibold tracking-wider uppercase">Total Pengeluaran Bulan Ini</p>
+            <p class="text-2xl sm:text-3xl font-black mt-1 tracking-tight">
+                Rp {{ number_format($totalExpenseThisMonth, 0, ',', '.') }}
+            </p>
+        </div>
     @endif
 
-    <!-- Expense List -->
-    <div class="space-y-6">
+    <div class="space-y-3">
         @if($expenses->isEmpty())
-            <div class="text-center text-gray-400 mt-20 flex flex-col items-center">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-16 h-16 text-red-400 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6M15 14l-6-6" />
-                </svg>
-                <p class="text-lg font-semibold text-gray-600">Belum ada Pengeluaran</p>
-                <p class="mt-1 text-sm text-gray-500">Ingat jangan boros-boros!</p>
+            <div class="text-center py-12 px-4 flex flex-col items-center">
+                <div class="w-20 h-20 bg-red-50 rounded-full flex items-center justify-center text-red-500 mb-4 animate-pulse">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6M15 14l-6-6" />
+                    </svg>
+                </div>
+                <h3 class="text-base font-bold text-gray-700">Belum ada Pengeluaran</h3>
+                <p class="text-xs text-gray-400 max-w-xs mt-1 px-4">Ingat jangan boros-boros! Pengeluaranmu bulan ini masih kosong.</p>
+                
                 <a href="{{ route('expense.create') }}"
-                   class="mt-4 bg-red-500 text-white px-6 py-3 rounded-xl hover:bg-red-600 transition duration-300">
-                    + Tambah Pengeluaran
+                   class="mt-4 bg-red-600 text-white px-5 py-2.5 rounded-xl font-bold text-xs hover:bg-red-700 shadow-sm transition duration-200">
+                    + Catat Pengeluaran
                 </a>
             </div>
         @else
             @foreach($expenses as $expense)
-                <div class="bg-white p-6 rounded-2xl shadow-md hover:shadow-lg transition-shadow duration-300">
-                    <div class="flex justify-between items-start">
-                        <div class="flex-1">
-                            <h2 class="text-xl font-semibold text-gray-800">{{ $expense->title }}</h2>
-                            <p class="text-sm text-gray-500 mt-1">{{ optional($expense->category)->name ?? '-' }}</p>
+                <div class="bg-white p-3.5 rounded-xl border border-gray-100 shadow-sm flex items-center justify-between gap-3 hover:border-gray-200 transition duration-150">
+                    
+                    <div class="flex items-center gap-3 min-w-0 flex-1">
+                        <div class="w-10 h-10 bg-red-50 rounded-lg flex items-center justify-center text-red-600 flex-shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+                            </svg>
                         </div>
-                        <div class="ml-4">
-                            <p class="text-sm text-gray-400">{{ $expense->date }}</p>
-                            <p class="text-lg font-bold text-red-600">Rp {{ number_format($expense->amount, 0, ',', '.') }}</p>
+                        <div class="min-w-0 flex-1">
+                            <h2 class="font-bold text-gray-800 text-xs sm:text-sm truncate leading-snug">{{ $expense->title }}</h2>
+                            <div class="flex items-center gap-1.5 mt-0.5 text-[10px] sm:text-xs text-gray-400 flex-wrap">
+                                <span class="bg-gray-100 px-1.5 py-0.5 rounded text-gray-500 font-medium whitespace-nowrap">
+                                    {{ optional($expense->category)->name ?? 'Umum' }}
+                                </span>
+                                <span class="text-gray-300">•</span>
+                                <span class="whitespace-nowrap">{{ \Carbon\Carbon::parse($expense->date)->format('d M Y') }}</span>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Edit & Delete -->
-                    <div class="flex justify-end items-center space-x-2 mt-4">
-                        <form action="{{ route('expense.edit', $expense->id) }}" method="GET">
-                            <button type="submit"
-                            class="px-3 py-1 text-sm text-white bg-yellow-500 rounded-lg hover:bg-yellow-600">
-                                Edit
-                            </button>
-                        </form>
-
-                        <form action="{{ route('expense.destroy', $expense->id) }}" method="POST"
-                            onsubmit="return confirm('Yakin ingin menghapus pengeluaran ini?');"
-                            class="inline">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit"
-                                class="px-3 py-1 text-sm text-white bg-red-500 rounded-lg hover:bg-red-600">
-                                Hapus
-                            </button>
-                        </form>  
+                    <div class="flex flex-col items-end justify-between self-stretch flex-shrink-0">
+                        <p class="font-extrabold text-red-600 text-sm sm:text-base whitespace-nowrap">
+                            -Rp {{ number_format($expense->amount, 0, ',', '.') }}
+                        </p>
+                        
+                        <div class="flex items-center gap-2 mt-1 text-gray-400">
+                            <a href="{{ route('expense.edit', $expense->id) }}" 
+                               class="p-1.5 hover:text-yellow-500 bg-gray-50 hover:bg-yellow-50 rounded-md transition active:scale-90 flex items-center justify-center" 
+                               title="Edit">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                </svg>
+                            </a>
+                            
+                            <form action="{{ route('expense.destroy', $expense->id) }}" method="POST"
+                                  onsubmit="return confirm('Yakin ingin menghapus pengeluaran ini?');" 
+                                  class="block m-0 p-0 flex items-center justify-center">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" 
+                                        class="p-1.5 hover:text-red-500 bg-gray-50 hover:bg-red-50 rounded-md transition active:scale-90 flex items-center justify-center" 
+                                        title="Hapus">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                </button>
+                            </form>
+                        </div>
                     </div>
+
                 </div>
             @endforeach
         @endif
     </div>
+
+    @if($expenses->hasPages())
+        <div class="mt-5 px-1">
+            {{ $expenses->links() }}
+        </div>
+    @endif
+
 </div>
 @endsection

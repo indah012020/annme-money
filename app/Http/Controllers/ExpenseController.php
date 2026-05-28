@@ -6,13 +6,25 @@ use App\Models\Expense;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Category;
+use Carbon\Carbon;
 
 class ExpenseController extends Controller
 {
     public function index()
     {
-        $expenses = Expense::where('user_id', Auth::id())->latest()->get();
-        return view('expense.index', compact('expenses'));
+        $userId = Auth::id();
+        $now = Carbon::now();
+
+        $expenses = Expense::where('user_id', $userId)
+            ->orderBy('date', 'desc')
+            ->paginate(10);
+            
+        $totalExpenseThisMonth = Expense::where('user_id', $userId)
+            ->whereMonth('date', $now->month)
+            ->whereYear('date', $now->year)
+            ->sum('amount');
+
+        return view('expense.index', compact('expenses', 'totalExpenseThisMonth'));
     }
 
     public function create()
