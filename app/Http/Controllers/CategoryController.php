@@ -31,6 +31,10 @@ class CategoryController extends Controller
             'type' => $request->type,
         ]);
 
+        if ($request->has('redirect_to')) {
+            return redirect($request->input('redirect_to'))->with('success', 'Kategori sukses dibuat!');
+        }
+
         return redirect()->route('categories.index')->with('success', 'Kategori berhasil ditambahkan.');
     }
 

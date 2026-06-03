@@ -41,6 +41,21 @@ class RegisteredUserController extends Controller
             'password' => Hash::make($request->password),
         ]);
 
+        $defaultCategories = [
+            // Kategori Pengeluaran (expense)
+            ['user_id' => $user->id, 'name' => '🏠 Kebutuhan Rumah', 'type' => 'expense', 'created_at' => now(), 'updated_at' => now()],
+            ['user_id' => $user->id, 'name' => '🍔 Makanan & Minuman', 'type' => 'expense', 'created_at' => now(), 'updated_at' => now()],
+            ['user_id' => $user->id, 'name' => '⚡ Internet & Pulsa', 'type' => 'expense', 'created_at' => now(), 'updated_at' => now()],
+            ['user_id' => $user->id, 'name' => '🛵 Transportasi', 'type' => 'expense', 'created_at' => now(), 'updated_at' => now()],
+            ['user_id' => $user->id, 'name' => '🧺 Lain-lain', 'type' => 'expense', 'created_at' => now(), 'updated_at' => now()],
+
+            // Kategori Pemasukan (income)
+            ['user_id' => $user->id, 'name' => '💼 Gaji / Bulanan', 'type' => 'income', 'created_at' => now(), 'updated_at' => now()],
+            ['user_id' => $user->id, 'name' => '🏪 Usaha / Dagang', 'type' => 'income', 'created_at' => now(), 'updated_at' => now()],
+            ['user_id' => $user->id, 'name' => '🎁 Lainnya', 'type' => 'income', 'created_at' => now(), 'updated_at' => now()],
+        ];
+        \App\Models\Category::insert($defaultCategories);
+
         event(new Registered($user));
 
         Auth::login($user);

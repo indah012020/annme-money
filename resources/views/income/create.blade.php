@@ -50,10 +50,19 @@
             </div>
 
             <div>
-                <label for="category_id" class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Kategori</label>
+                <div class="flex items-center justify-between mb-1.5">
+                    <label for="category_id" class="block text-xs font-bold text-gray-500 uppercase tracking-wider">Kategori</label>
+                    <a onclick="saveToLocal()" href="{{ route('categories.create', ['type' => 'income', 'redirect_to' => url()->current()]) }}" class="text-[11px] font-bold text-red-500 hover:text-red-700 flex items-center gap-0.5 transition active:scale-95">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                        </svg>
+                        Buat Baru
+                    </a>
+                </div>
+                
                 <div class="relative">
-                    <select name="category_id" id="category_id"
-                            class="w-full px-3.5 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-green-500 focus:bg-white transition duration-150 appearance-none text-gray-700 cursor-pointer">
+                    <select name="category_id" id="category_id" required
+                            class="w-full px-3.5 py-2.5 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-red-500 focus:bg-white transition duration-150 appearance-none text-gray-700 cursor-pointer">
                         <option value="" class="text-gray-400">Pilih Kategori</option>
                         @foreach($categories as $category)
                             <option value="{{ $category->id }}">{{ $category->name }}</option>
@@ -81,6 +90,9 @@
     </form>
 </div>
 
+@endsection
+
+@section('scripts')
 <script>
     const amountInput = document.getElementById('amount');
     const incomeForm = document.getElementById('incomeForm');
@@ -122,6 +134,42 @@
     incomeForm.addEventListener('submit', function() {
         let rawValue = amountInput.value.replace(/[^0-8\d]/g, ''); // Hanya ambil angka murni
         amountInput.value = rawValue;
+    });
+
+    // Fungsi menyimpan inputan sementara sebelum pindah halaman
+    function saveToLocal() {
+        localStorage.setItem('casaku_income_title', document.getElementById('title').value);
+        localStorage.setItem('casaku_income_amount', document.getElementById('amount').value);
+        localStorage.setItem('casaku_income_date', document.getElementById('date').value);
+    }
+
+    // Fungsi memulihkan kembali data dari LocalStorage saat halaman dimuat ulang
+    document.addEventListener("DOMContentLoaded", function() {
+        if(localStorage.getItem('casaku_income_title')) {
+            document.getElementById('title').value = localStorage.getItem('casaku_income_title');
+        }
+        if(localStorage.getItem('casaku_income_amount')) {
+            const amountInput = document.getElementById('amount');
+            amountInput.value = localStorage.getItem('casaku_income_amount');
+            // Triger fungsi format rupiah bawaan Anda jika ada isinya
+            if (typeof formatRupiah === "function" && amountInput.value) {
+                amountInput.value = formatRupiah(amountInput.value);
+            }
+        }
+        if(localStorage.getItem('casaku_income_date')) {
+            document.getElementById('date').value = localStorage.getItem('casaku_income_date');
+        }
+    });
+
+    // Bersihkan memori local storage saat form utama benar-benar disubmit sukses
+    incomeForm.addEventListener('submit', function() {
+        let rawValue = amountInput.value.replace(/\D/g, ''); 
+        amountInput.value = rawValue;
+        
+        // Hapus penyimpanan lokal karena transaksi sudah final disimpan ke DB
+        localStorage.removeItem('casaku_income_title');
+        localStorage.removeItem('casaku_income_amount');
+        localStorage.removeItem('casaku_income_date');
     });
 </script>
 @endsection
